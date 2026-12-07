@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#7a0b1c" />
+  <meta name="description" content="FitStreak – track activities, hit your goals, earn XP and level up." />
+  <title>FitStreak 🔥</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="brand">Fit<span>Streak</span> <i>🔥</i></div>
+    <div class="topbar-right">
+      <div class="streak-chip" id="streakChip" title="Day streak">🔥 <b id="streakNum">0</b></div>
+      <div class="level-chip" title="Your level">⭐ Lv <b id="levelChip">1</b></div>
+    </div>
+  </header>
+
+  <!-- Navigation (bottom bar on mobile, top tabs on desktop) -->
+  <nav class="nav" id="nav" aria-label="Main">
+    <button class="nav-btn" data-view="add"><span class="ic">➕</span><span>Add activity</span></button>
+    <button class="nav-btn active" data-view="daily"><span class="ic">⚡</span><span>Daily tracker</span></button>
+    <button class="nav-btn" data-view="weekly"><span class="ic">🎯</span><span>Weekly goals</span></button>
+    <button class="nav-btn" data-view="dash"><span class="ic">👑</span><span>Dashboard</span></button>
+  </nav>
+
+  <main class="wrap">
+
+    <!-- 1. ADD ACTIVITY -->
+    <section class="view" id="view-add">
+      <div class="page-head">
+        <h1>Add new activity</h1>
+        <p>Pick something worth showing up for every day.</p>
+      </div>
+      <form class="card form" id="addForm" autocomplete="off">
+        <label for="aName">Name of activity</label>
+        <input id="aName" type="text" maxlength="40" placeholder="🏃 Morning run" required />
+        <div class="emoji-row" id="emojiRow" aria-label="Quick emojis"></div>
+
+        <div class="grid2">
+          <div>
+            <label for="aDaily">Daily goal (mins)</label>
+            <input id="aDaily" type="number" min="1" max="1440" inputmode="numeric" placeholder="30" required />
+          </div>
+          <div>
+            <label for="aWeekly">Weekly goal (mins)</label>
+            <input id="aWeekly" type="number" min="1" max="10080" inputmode="numeric" placeholder="180" required />
+          </div>
+        </div>
+
+        <label for="aDesc">Description</label>
+        <textarea id="aDesc" rows="3" maxlength="200" placeholder="Why this matters to you, or how you'll do it"></textarea>
+
+        <p class="form-error" id="addError" role="alert"></p>
+        <button class="btn primary" type="submit">Add activity</button>
+      </form>
+    </section>
+
+    <!-- 2. DAILY TRACKER -->
+    <section class="view active" id="view-daily">
+      <div class="page-head">
+        <h1>Daily tracker</h1>
+        <p id="todayLabel"></p>
+      </div>
+
+      <div class="alert" id="sleepAlert" role="alert" hidden>
+        <div class="alert-emoji">😴</div>
+        <div class="alert-body">
+          <b id="alertText"></b>
+          <button class="link-btn" id="enableNotif" hidden>Turn on phone alerts</button>
+        </div>
+      </div>
+
+      <div class="search">
+        <span aria-hidden="true">🔍</span>
+        <input id="search" type="search" placeholder="Search your activities" aria-label="Search activities" />
+      </div>
+
+      <div class="list" id="dailyList"></div>
+    </section>
+
+    <!-- 3. WEEKLY GOALS -->
+    <section class="view" id="view-weekly">
+      <div class="page-head">
+        <h1>Weekly goals</h1>
+        <p id="weekLabel"></p>
+      </div>
+      <div class="rings" id="weeklyList"></div>
+    </section>
+
+    <!-- 4. DASHBOARD -->
+    <section class="view" id="view-dash">
+      <div class="page-head">
+        <h1>Dashboard</h1>
+        <p>Your overall progress, from day one.</p>
+      </div>
+
+      <div class="hero-level">
+        <div class="medallion"><span id="dLevel">1</span></div>
+        <div class="hero-text">
+          <div class="hero-title">Level <b id="dLevel2">1</b></div>
+          <div class="xpbar"><div id="xpFill"></div></div>
+          <div class="hero-sub"><span id="dXp">0</span> XP total · <span id="dNext">10</span> XP to next level</div>
+        </div>
+      </div>
+
+      <div class="card fav">
+        <div class="fav-title">Favourite task</div>
+        <div id="favBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h2>Badges</h2>
+          <span class="muted" id="badgeCount"></span>
+        </div>
+        <div class="badges" id="badges"></div>
+      </div>
+
+      <button class="btn outline wide" id="openHistory">📜 View history</button>
+    </section>
+  </main>
+
+  <!-- UPDATE MODAL -->
+  <div class="modal" id="updateModal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="uTitle">
+      <button class="close" data-close aria-label="Close">✕</button>
+      <h2 id="uTitle"></h2>
+
+      <div class="u-block">
+        <div class="u-label">Daily goal / completed mins</div>
+        <div class="u-big"><b id="uDone">0</b> <span>/ <span id="uGoal">0</span> mins</span></div>
+        <div class="bar"><div id="uBar"></div></div>
+      </div>
+
+      <label for="uTime">Time (mins you did today)</label>
+      <input id="uTime" type="number" min="1" max="1440" inputmode="numeric" placeholder="e.g. 20" />
+      <div class="quick" id="quickMins">
+        <button type="button" data-m="5">+5</button>
+        <button type="button" data-m="10">+10</button>
+        <button type="button" data-m="15">+15</button>
+        <button type="button" data-m="30">+30</button>
+      </div>
+
+      <div class="u-block" id="uExtraBlock" hidden>
+        <div class="u-label">Extra mins 🔥 <span class="muted">(weekly goal done!)</span></div>
+        <div class="u-big"><b id="uExtra">0</b> <span>extra mins this week</span></div>
+        <p class="muted small">Anything you add now is counted as extra time.</p>
+      </div>
+
+      <div class="u-block">
+        <div class="u-label">Description</div>
+        <p id="uDesc" class="muted"></p>
+      </div>
+
+      <p class="form-error" id="uError" role="alert"></p>
+      <div class="actions">
+        <button class="btn ghost" id="deleteAct" type="button">Delete</button>
+        <button class="btn primary" id="uSubmit" type="button">Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY MODAL -->
+  <div class="modal" id="historyModal" hidden>
+    <div class="sheet tall" role="dialog" aria-modal="true" aria-labelledby="hTitle">
+      <button class="close" data-close aria-label="Close">✕</button>
+      <h2 id="hTitle">Your history</h2>
+      <div id="historyBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
